@@ -203,5 +203,6 @@ curl -I https://www.fiorevera.hu/nincs-ilyen/     # 404
 - `docs/launch/legacy-webnode-dns-2026-11-16.md` — the legacy DNS zone, the Google TXT value, the rollback recipe
 - `docs/gdpr/data-register.json` — every data sink and processor; checked by `npm run audit:gdpr`
 - `docs/qa/` — QA session report, visual-regression plan, baseline log
+- `docs/operations/token-review.md` — the monthly token review: last date, steps, log (reminder in the morning check, `docs/decisions/0006-monthly-token-review.md`)
 - `BACKLOG.md` — open operations items (`[OPS]`, `[LAUNCH]`) and the "Owner decisions" section
 - Owner-facing step list "Fiore Vera launch steps": https://claude.ai/artifact/CPCyojVVuxfP2xxwwJg2Dr (outside the repo) [h:domain-move §1]

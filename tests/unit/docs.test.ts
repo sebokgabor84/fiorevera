@@ -33,6 +33,7 @@ const LIVING_DOCS = [
   'docs/vera-agent/utmutato.md',
   'docs/qa/visual-review-process.md',
   'docs/ci/README.md',
+  'docs/operations/token-review.md',
   'docs/template/README.md',
 ].filter((file) => existsSync(path.join(ROOT, file)));
 
@@ -74,7 +75,7 @@ describe('documentation names things that exist', () => {
     const NOT_YET: Record<string, string> = {
       'docs/vera-agent/changelog.md': 'written by the release script at the first content release',
     };
-    const files = LIVING_DOCS.filter((file) => /cms-coordinator|tech-lead|goodmorning|docs\/decisions|utmutato|docs\/template|\.claude\/rules|\.claude\/agents\/explore|^CLAUDE\.md$/.test(file));
+    const files = LIVING_DOCS.filter((file) => /cms-coordinator|tech-lead|goodmorning|docs\/decisions|utmutato|token-review|docs\/template|\.claude\/rules|\.claude\/agents\/explore|^CLAUDE\.md$/.test(file));
     expect(files.length).toBeGreaterThan(8);
     const missing: string[] = [];
     for (const file of files) {

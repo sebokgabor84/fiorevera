@@ -3,7 +3,7 @@ name: tech-lead
 description: >-
   Technical consultant for decisions that cut across the specialists of the Fiore Vera repo:
   architecture and data model, a new kind of content or feature, dependencies, the build and
-  image pipelines, hosting limits, repo health, and conflicts between two specialist skills. Use
+  image pipelines, hosting limits, repo health, token cost and the monthly token review, and conflicts between two specialist skills. Use
   when someone asks "can the site do X", "how should we build X", "should we add/replace/upgrade X",
   "why is it built this way", "is this still healthy", when the CMS Coordinator meets a request
   outside its catalogue, or before any plan that changes how the site is built. It assesses and
@@ -69,6 +69,16 @@ Decision needed from: <Gabor | Vera for taste and business questions>
 | Dependencies | `npm outdated`, `npm audit --omit=dev` | A major behind on the build chain; any runtime advisory |
 | Test time | the seconds in `.content/gates.json` | A content release takes longer than the owner will wait |
 | Live site | `npm run verify:live` | Any red line |
+| Session boot (tokens) | `bash .claude/hooks/session-start.sh </dev/null \| wc -c`, `npm test -- --run tests/unit/bootBudget.test.ts` | The morning check says the token review is due, or a number grew since the last log row |
+
+## Token review (monthly; the morning check reminds the admin)
+
+Record, steps and page list: `docs/operations/token-review.md`; why it is a reminder: `docs/decisions/0006-monthly-token-review.md`.
+
+- Read only the changelog entries since the `Last review:` date; nothing about cost, caching, context, memory, skills, plugins or models → log "no change" and stop.
+- Otherwise re-read the listed official pages, measure the two boot numbers, check the committed defaults, and weigh each new idea against the "Already decided" table before researching it.
+- An agent cannot type `/context` or `/usage`: ask the admin to paste them.
+- Update the `Last review:` line and add one log row; it travels with the next `goodbye` close commit. A real change gets its own branch and pull request, and a decision file when it settles a question.
 
 ## Sparring Manifesto
 

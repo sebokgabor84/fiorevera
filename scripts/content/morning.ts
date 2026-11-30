@@ -11,6 +11,7 @@
  *   5. handover  how old the last session's handover note is, in commits and days: a note is a claim
  *                to verify against the repository, never a fact (admin mode reads it; `goodbye` wrote it)
  *   6. site      `npm run verify:live` — is the live site healthy (skipped with --offline)
+ *   7. tokens    admin only: is the monthly token review due (scripts/content/tokenReview.ts, docs/decisions/0006)
  *
  * Shaped after the start-of-session routines of the widely used agent repositories (sources:
  * .agent/skills/goodmorning/resources/sources.md): state by code, one explicit command a day, a
@@ -22,10 +23,11 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OperatorError, startDay, type DaySession } from '../release/operator';
+import { OperatorError, localDay, startDay, type DaySession } from '../release/operator';
 import { doctor } from './doctor';
 import { readChanges, type ChangeEntry } from './lib/changelog';
 import { repoEnv, tryGit } from './lib/checkout';
+import { readTokenReview, tokenReviewLine, tokenReviewStatus, type TokenReview } from './tokenReview';
 
 export interface Morning {
   ok: true;
@@ -40,6 +42,8 @@ export interface Morning {
   /** The last session's handover note: when it was last committed and how much has landed since. */
   handover: { file: string; lastCommitted: string | null; commitsSince: number; daysOld: number | null; freshness: 'fresh' | 'aging' | 'stale' | 'missing' };
   site: 'healthy' | 'problem' | 'not-checked';
+  /** The monthly token review (docs/operations/token-review.md); only the admin hears about it. */
+  tokenReview: TokenReview;
   attention: string[];
 }
 
@@ -61,8 +65,9 @@ export function handoverAge(root: string, now: Date): Morning['handover'] {
   return { file: HANDOVER, lastCommitted: day, commitsSince, daysOld, freshness };
 }
 
-export function morning(root: string, who: DaySession, options: { offline?: boolean } = {}): Morning {
+export function morning(root: string, who: DaySession, options: { offline?: boolean; now?: Date } = {}): Morning {
   const attention: string[] = [];
+  const now = options.now ?? new Date();
 
   const machine = doctor(root);
   for (const check of machine.checks) if (!check.ok && check.needs !== 'info') attention.push(`${check.name}: ${check.detail}`);
@@ -91,7 +96,7 @@ export function morning(root: string, who: DaySession, options: { offline?: bool
   const waitingForGabor = changes.filter((entry) => entry.state === 'Gáborra vár');
   if (waitingForGabor.length) attention.push(`${waitingForGabor.length} change(s) wait for the technical owner: ${waitingForGabor.map((entry) => entry.what).join('; ')}`);
 
-  const handover = handoverAge(root, new Date());
+  const handover = handoverAge(root, now);
   if (who.role === 'admin' && handover.freshness === 'stale') {
     attention.push(`the handover note is stale (${handover.commitsSince} commit(s) and ${handover.daysOld} day(s) since it was written): verify every claim in it against the repository`);
   }
@@ -102,6 +107,11 @@ export function morning(root: string, who: DaySession, options: { offline?: bool
     site = live.status === 0 ? 'healthy' : 'problem';
     if (site === 'problem') attention.push(`the live site check reports a problem — tell the technical owner:\n${live.output.split('\n').slice(-8).join('\n')}`);
   }
+
+  // last: the morning report shows at most three lines, and this one matters least
+  const tokenReview = tokenReviewStatus(readTokenReview(root), localDay(now));
+  const tokenLine = tokenReviewLine(tokenReview, who.role);
+  if (tokenLine) attention.push(tokenLine);
 
   return {
     ok: true,
@@ -114,6 +124,7 @@ export function morning(root: string, who: DaySession, options: { offline?: bool
     waitingForGabor,
     handover,
     site,
+    tokenReview,
     attention,
   };
 }
