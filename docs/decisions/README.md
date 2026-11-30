@@ -31,3 +31,4 @@ Decided by <who>, <date> · Status: in force | replaced by NNNN · Replaces: —
 | [0003](0003-pixel-baselines-in-the-repository.md) | Pixel baselines stay in the repository; the visual check runs locally; the review page is the approval | 2026-11-18 | in force |
 | [0004](0004-role-names-for-agents.md) | Agents carry role names, not human names | 2026-11-18 | in force |
 | [0005](0005-who-is-at-the-keyboard.md) | Who is at the keyboard: a question at the start of the day, a PIN as the last line before anything goes live | 2026-11-21 | in force |
+| [0006](0006-monthly-token-review.md) | A monthly token review, raised by the morning check, not run by a scheduler | 2026-11-30 | in force |

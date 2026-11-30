@@ -228,9 +228,13 @@ describe('the good-morning routine (scripts/content/morning.ts)', () => {
       expect(admin.mode).toMatch(/^admin/);
       expect(admin.attention.join('\n')).toMatch(/the handover note is stale \(11 commit\(s\)/);
       expect(morning(root, vera, { offline: true }).attention.join('\n')).not.toMatch(/handover/); // not Vera's concern
+      // the token review reminder (no record in this repository): the admin's last line, never Vera's
+      expect(admin.attention.at(-1)).toMatch(/token review record docs\/operations\/token-review\.md is missing/);
+      expect(admin.tokenReview.state).toBe('missing');
+      expect(morning(root, vera, { offline: true }).attention.join('\n')).not.toMatch(/token review/);
     } finally {
       delete process.env.FV_OPERATORS_FILE;
       rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 20_000); // real git in a temp repository: ≈ 4 s alone, more on a busy machine (BACKLOG [QA], 2026-11-24)
 });
